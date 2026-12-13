@@ -2,9 +2,25 @@
 
 The training, inference, and evaluation code is available in this repository. The full model implementation will be released upon acceptance of the paper.
 
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `run.py` | Command-line entry point |
+| `datasets/` | JSONL split loading, image and mask preprocessing, and ground-truth coverage |
+| `training/` | Training loop, segmentation losses, and checkpoint saving |
+| `evaluation/` | Inference, metric aggregation, and mask encoding |
+| `model/` | Reserved for the model implementation after paper acceptance |
+
 ## Data and interface
 
-Supply one JSONL manifest per split. Each record contains a unique `id`, an `image` path, a binary `mask` path, and referring `text`. Paths are relative to the manifest. Mask background pixels are zero and foreground pixels are nonzero.
+Supply one JSONL manifest per split. Each record contains a unique `id`, an `image` path, a binary `mask` path, and referring `text`. Paths are relative to the manifest. Mask background pixels are zero and foreground pixels are nonzero. For example, a line in `train.jsonl` can be:
+
+```json
+{"id":"sample-001","image":"images/tile-001.png","mask":"masks/target-001.png","text":"the small building beside the road"}
+```
+
+Use the same record format for validation and test manifests. Multiple expressions can refer to the same image, each with its own sample ID and target mask.
 
 Pass a local model factory with `--factory module:factory`. The factory returns a PyTorch module that accepts a batch of RGB images in `[0, 1]` and the corresponding text strings. The module returns binary segmentation logits or a sequence of logits with the primary prediction first.
 
