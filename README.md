@@ -24,6 +24,10 @@ Use the same record format for validation and test manifests. Multiple expressio
 
 Pass a local model factory with `--factory module:factory`. The factory returns a PyTorch module that accepts a batch of RGB images in `[0, 1]` and the corresponding text strings. The module returns binary segmentation logits or a sequence of logits with the primary prediction first.
 
+For logits or a sequence of logits, training averages weighted cross-entropy (or equivalent binary cross-entropy) and foreground soft Dice across the prediction heads. Both terms have coefficient 1. Class weights are 0.9 for background and 1.1 for foreground.
+
+For the alternative training objective with independent auxiliary supervision, return a dictionary containing `logits` and `auxiliary_probability`. The main loss uses weighted cross-entropy without Dice. An auxiliary probability tensor of shape `[B, 1, H, W]` at the target resolution adds 0.1 times its auxiliary loss, which combines 0.9 times binary cross-entropy and 0.1 times the soft recall penalty. The recall term is skipped for batches without foreground. Set `auxiliary_probability` to `None` for main-only supervision with this objective.
+
 ## Training and evaluation
 
 ```sh

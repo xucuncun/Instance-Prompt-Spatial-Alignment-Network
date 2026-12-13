@@ -5,7 +5,7 @@ from torch.nn import functional as F
 
 from evaluation.masks import encode_mask
 from evaluation.metrics import summarize
-from training.losses import heads
+from training.losses import heads, primary_output
 
 
 @torch.inference_mode()
@@ -13,7 +13,7 @@ def evaluate(model, loader, device, csv_path=None):
     model.eval()
     rows = []
     for ids, images, texts, labels, coverage in loader:
-        logits = heads(model(images.to(device), texts))[0]
+        logits = heads(primary_output(model(images.to(device), texts)))[0]
         logits = F.interpolate(logits.float(), size=labels.shape[-2:],
                                mode="bilinear", align_corners=False)
         predictions = ((logits[:, 0] > 0) if logits.shape[1] == 1
